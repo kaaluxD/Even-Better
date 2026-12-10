@@ -461,7 +461,7 @@ void appendFrameCommands(const Pet& pet, float size, std::size_t frameIndex,
     }
 }
 
-} // namespace
+}
 
 void setPetSettings(int opacityPercent, int sizePercent, int speedPercent,
                     bool smoothFrames) noexcept {
@@ -557,4 +557,4 @@ void appendPetCommands(float surfaceWidth, float surfaceHeight, long long nowNs,
     appendFrameCommands(pet, size, frameIndex, 100, commands);
 }
 
-} // namespace evenbetter::pet
+}

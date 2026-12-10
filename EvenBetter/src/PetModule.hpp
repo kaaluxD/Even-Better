@@ -22,4 +22,4 @@ void resetPet() noexcept;
    and re-clamped here. */
 void setPetSettings(int opacityPercent, int sizePercent, int speedPercent, bool smoothFrames) noexcept;
 
-} // namespace evenbetter::pet
+}

@@ -1,4 +1,3 @@
-// Renderer symbol scanning adapted from Particular native port (LGPL-3.0).
 #include "RendererSymbols.hpp"
 #include <pl/memory/Signature.hpp>
 #include <array>
@@ -174,8 +173,6 @@ void fallbackTexturePtrDtor(abi::RawTexturePtr* self) noexcept {
     reinterpret_cast<TexturePtrSharedPair*>(self)->~TexturePtrSharedPair();
 }
 
-// Dynamic string-anchor scanner over BaseActorRenderer::renderRopes to extract
-// RenderMaterialGroup::switchable, BARC::getTextureGroup, and MaterialPtr/TexturePtr helpers.
 void scanRenderRopesDynamic(uintptr_t renderRopes,
                             const std::vector<ReadableRange>& ranges,
                             abi::ResolvedSymbols& out) noexcept {
@@ -291,7 +288,7 @@ void scanRenderRopesDynamic(uintptr_t renderRopes,
 }
 
 
-} // anonymous
+}
 bool resolveRendererSymbols(abi::ResolvedSymbols& out){
  out={};
  struct FastRvaEntry {

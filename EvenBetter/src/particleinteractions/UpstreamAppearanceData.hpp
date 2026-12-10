@@ -1,5 +1,4 @@
 #pragma once
-// Generated from Enchanted-Games Particle Interactions: CC BY-NC 4.0.
 namespace particle_interactions::appearance_data {
 struct Sprite{const char* id;bool inAtlas;float u0,v0,u1,v1;};
 inline constexpr Sprite sprites[]={

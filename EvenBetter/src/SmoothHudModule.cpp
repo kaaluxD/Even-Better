@@ -245,9 +245,9 @@ void detourSpriteRender(void* self, void* uiRenderCtx) {
     g_origSpriteRender(self, uiRenderCtx);
 }
 
-#endif // defined(__aarch64__)
+#endif
 
-} // namespace
+}
 
 bool installHooks(Diagnostics& diagnostics) noexcept {
 #if !defined(__aarch64__)
@@ -342,4 +342,4 @@ bool isInstalled() noexcept {
 #endif
 }
 
-} // namespace evenbetter::smoothhud
+}

@@ -1349,9 +1349,9 @@ void rollbackHooks() noexcept {
     g_hookHudCursorRender.reset();
 }
 
-#endif // defined(__aarch64__)
+#endif
 
-} // namespace
+}
 
 SoundTriggerKind classifyWorldSound(
     std::string_view soundName,
@@ -1557,4 +1557,4 @@ bool isInstalled() noexcept {
 #endif
 }
 
-} // namespace evenbetter::crosshair
+}

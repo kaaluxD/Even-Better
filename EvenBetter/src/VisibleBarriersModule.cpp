@@ -66,7 +66,7 @@ void ebVbAsyncTaskRunDetour(void* taskSelf) noexcept {
     }
 }
 
-} // extern "C"
+}
 
 namespace evenbetter::visiblebarriers {
 
@@ -191,9 +191,9 @@ bool tryInstallAsyncFallback(std::uintptr_t entryAddr) noexcept {
     return true;
 }
 
-#endif // defined(__aarch64__)
+#endif
 
-} // namespace
+}
 
 bool installHooks(Diagnostics& diagnostics) noexcept {
 #if !defined(__aarch64__)
@@ -273,4 +273,4 @@ bool isInstalled() noexcept {
 #endif
 }
 
-} // namespace evenbetter::visiblebarriers
+}

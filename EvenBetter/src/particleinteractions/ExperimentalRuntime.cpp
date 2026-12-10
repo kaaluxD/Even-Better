@@ -55,10 +55,7 @@ bool runtimeHasWork()noexcept{return receivedCandidate.load(std::memory_order_ac
 void runtimeRender(void* barc,const particular::abi::ResolvedSymbols& syms)noexcept{
  try {
   auto& r=runtime();SpawnRequest e{};unsigned processed=0;
-  { // If the entity render pass stalled (inventory/menu opened), the sim
-    // froze mid-air. On resume, wash all stale particles off instead of
-    // leaving dust hanging on screen, and drop per-particle wall-clock
-    // overruns so nothing can outlive its tick lifetime in real time.
+  {
    auto wallNow=std::chrono::steady_clock::now();
    if(r.last.time_since_epoch().count()!=0){
     double gap=std::chrono::duration<double>(wallNow-r.last).count();
@@ -72,7 +69,6 @@ void runtimeRender(void* barc,const particular::abi::ResolvedSymbols& syms)noexc
    unsigned actual=0,missing=0,missingSprite=0,approxTerrain=0;
    const char* origin=e.origin[0]?e.origin.data():"block/placed";
    if(std::string_view(origin).starts_with("ruleset:")){
-    // Station-use burst (anvil / grindstone / stonecutter): sparks at the top face.
     EmitterContext useCtx{state};unsigned burst=0;
     const bool flint=std::string_view(origin).find("flint")!=std::string_view::npos;
     const unsigned burstCount=flint?13u:14u;
@@ -107,26 +103,14 @@ void runtimeRender(void* barc,const particular::abi::ResolvedSymbols& syms)noexc
      if(appearance&&initialAppearance(*appearance,rng,motion)){++actual;auto* sample=availableAppearanceSprite(*appearance,0,.5,.5);if(!sample||!sample->inAtlas)++missingSprite;{Color tc=appearanceTint(appearance);Color bc=needsBlockTint(appearance->id)?approximateBlockColor(state.id):tc;if(bc.r==1&&bc.g==1&&bc.b==1)bc=tc;r.particles.push_back({p,appearance,unit(r),motion,bc});}probeLogOnce(4,"custom particle created");}else {++missing;probeLogOnce(5,"custom particle appearance unavailable");}
     },
     [&](const emitdata::Node& node,SimVec where,SimVec velocity){
-     // Explicitly approximate special block particles with tinted upstream dust.
-     // No attempt to dereference a game block or sample its actual texture.
      if(std::string_view(node.type)!="special_particle"||std::string_view(node.particle)!="block"||!hasApproximateTerrainColor(state.id)||r.particles.size()>=2048)return;
      const auto* def=findParticleDefinition("dust/block");const auto* app=findAppearance("dust/block");
      Particle p{};AppearanceMotion motion{};
-     // The vanilla special emitter carries velocity 4.0. Java's custom
-     // block-dust path uses an effective 0.1 multiplier from the block
-     // centre (Sand/Gravel). 4.0 * 0.025 == 0.1, so Dirt now gets exactly
-     // Sand's contained launch instead of four times Sand's launch.
      SimVec contained{velocity.x*.025,velocity.y*.025,velocity.z*.025};
      if(!def||!app||!makeParticle(*def,where,contained,rng,p)||!initialAppearance(*app,rng,motion))return;
-     // Terrain dust must fall and settle like Sand's, not hang in the air:
-     // stronger gravity and a shorter life (Java dust dies on the ground;
-     // we have no collision, so cap the lifetime instead).
      p.gravity*=3.0; if(p.lifetime>40)p.lifetime=40;
      r.particles.push_back({p,app,unit(r),motion,approximateBlockColor(state.id)});++approxTerrain;
     },origin);
-   // Extra inferred one-shot events from the SAME observed placement callback.
-   // Water is only known when the old layer-0 block reports water, not for
-   // every waterlogged block; no fluid queries or surface collision are used.
    const bool water=e.interaction==Interaction::UnderwaterPlace;
    const auto id=identifier(state.id);const bool fire=id=="fire"||id=="soul_fire";
    const char* rule=water?"ruleset:interaction/block_placed_underwater":fire?"ruleset:interaction/fire_placed":nullptr;
@@ -139,14 +123,13 @@ void runtimeRender(void* barc,const particular::abi::ResolvedSymbols& syms)noexc
      SimVec pos{e.pos.x+unit(r),e.pos.y+(water?unit(r):.15),e.pos.z+unit(r)};
      SimVec velocity{(unit(r)-.5)*.08,water?.03:unit(r)*.1,(unit(r)-.5)*.08};Particle p{};AppearanceMotion m{};
      if(!makeParticle(*def,pos,velocity,rng,p)||!initialAppearance(*app,rng,m))continue;
-     if(water){p.inFluid=true;p.lifetime=std::min(p.lifetime,30u);} // approximation: no fluid exit hook
+     if(water){p.inFluid=true;p.lifetime=std::min(p.lifetime,30u);}
      r.particles.push_back({p,app,unit(r),m,{1,1,1,1}});++extra;
     }
     char msg[160];std::snprintf(msg,sizeof(msg),"extra placement kind=%s block=%.80s created=%u",water?"water":"fire",e.blockId.data(),extra);probeLog(msg);
    }
    static unsigned reports=0;if(reports++<120){char msg[220];std::snprintf(msg,sizeof(msg),"placement-result block=%.90s custom=%u vanilla_requested=%u terrain_approx=%u empty=%u unsupported=%u created=%u appearance_missing=%u sprite_missing=%u",e.blockId.data(),stats.custom,stats.vanilla,approxTerrain,stats.empty,stats.unsupported,actual,missing,missingSprite);probeLog(msg);}
   }
-  // Ambient emitters: tracked campfires / fires / lava emit continuously.
   {
    auto rngA=[&](){return nextRandom(r);};
    std::vector<AmbientBlock> snapshot;{std::lock_guard lock(ambientMutex);snapshot=ambientBlocks;}
@@ -199,7 +182,6 @@ void runtimeRender(void* barc,const particular::abi::ResolvedSymbols& syms)noexc
   }}
   std::vector<RenderSprite> sprites;sprites.reserve(r.particles.size());
   for(const auto& v:r.particles){const auto& p=v.particle;auto* sprite=availableAppearanceSprite(*v.appearance,double(p.age)/p.lifetime,v.spriteSeed,unit(r));UVRect uv{};if(!spriteUV(sprite,uv)){probeLogOnce(6,"sprite missing from embedded atlas");continue;}
-   // Tint approximates selected block colors; biome sampling and appearance events remain unimplemented.
    auto pos=interpolated(p,r.accumulator/.05);auto blend=std::string_view(v.appearance->layer)=="translucent"?BlendMode::Translucent:BlendMode::Cutout;
    const auto alpha=std::clamp(r.accumulator/.05,0.0,1.0);
    const float rotation=float(v.motion.previousSpin+(v.motion.spin-v.motion.previousSpin)*alpha);

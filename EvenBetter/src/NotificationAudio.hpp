@@ -1,17 +1,5 @@
 #pragma once
 
-// Chat Notify sound playback.
-//
-// Mechanism is taken from the GrandTeleport preloader mod (Audio.cpp), which is
-// a known-working example of producing sound from inside a LeviLamina/Levi
-// preloaded module: open an AAudio output stream and feed it PCM from the
-// realtime data callback. Minecraft does not have to be involved at all, so
-// there is no dependency on any Bedrock sound-event ABI.
-//
-// AAudio takes raw PCM, not a container format, so it cannot decode an .mp3 by
-// itself. The notification tone here is synthesised to PCM instead. If a real
-// Discord .mp3 is wanted, decode it to mono/stereo float PCM at build time and
-// replace kNotificationSamples.
 
 #include <aaudio/AAudio.h>
 
@@ -32,11 +20,8 @@ public:
 
     static NotificationAudio& instance() noexcept;
 
-    // Non-blocking. Safe to call from the game thread. Does nothing when the
-    // module is muted or when AAudio is unavailable.
     void play() noexcept;
 
-    // Closes the stream. Called on module unload.
     void close() noexcept;
 
     void setVolume(float volume) noexcept;
@@ -67,4 +52,4 @@ private:
     std::vector<Sample> samples_;
 };
 
-}  // namespace evenbetter
+}

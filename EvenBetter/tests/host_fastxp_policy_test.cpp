@@ -1,4 +1,3 @@
-// Host tests for FastXP button-filter and deadline helpers.
 #include "BurstPolicy.hpp"
 
 #include <cstdio>
@@ -11,12 +10,11 @@ void expect(bool cond, const char* what) {
         ++failures;
     }
 }
-}  // namespace
+}
 
 int main() {
     using namespace fastxpbottle;
 
-    // Use-family button filter (FNV-1a-32 action-name hashes)
     expect(isUseFamilyButton(kButtonBuildOrInteract), "build_or_interact");
     expect(isUseFamilyButton(kButtonDestroyOrInteract), "destroy_or_interact");
     expect(isUseFamilyButton(kButtonBuildOrAttack), "build_or_attack");
@@ -28,7 +26,7 @@ int main() {
            "destroy_or_attack deliberately excluded");
     expect(!isUseFamilyButton(0), "zero button excluded");
 
-    const std::int64_t now = 10000000000LL;  // 10s
+    const std::int64_t now = 10000000000LL;
     expect(deadlineWasVanillaStamped(0, now + 200000000LL, now),
            "fresh +200ms stamp detected");
     expect(!deadlineWasVanillaStamped(0, now + 50000000LL, now),

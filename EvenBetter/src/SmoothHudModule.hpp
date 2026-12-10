@@ -11,7 +11,6 @@ bool installHooks(Diagnostics& diagnostics) noexcept;
 void applySettings(bool moduleEnabled, const SmoothInventorySettings& settings) noexcept;
 bool isInstalled() noexcept;
 
-// Pure animator exposed for host unit tests
 class HotbarAnimator {
 public:
     static constexpr float kMaxFrameStepSec = 0.10f;
@@ -40,4 +39,4 @@ private:
     float mCurrentX = 0.0f;
 };
 
-} // namespace evenbetter::smoothhud
+}

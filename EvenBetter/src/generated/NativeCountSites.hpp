@@ -1,5 +1,4 @@
 #pragma once
-// GENERATED - verified byte-exact from Minecraft Bedrock 1.26.70 libminecraftpe.so.
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -48,5 +47,5 @@ inline constexpr NamedSite LockOwner{0x137b4440ULL};
 inline constexpr NamedSite ReleaseOwner{0x70bee04ULL};
 inline constexpr NamedSite WriteText{0x8d6f8e0ULL};
 inline constexpr NamedSite WriteBool{0x7bee3fcULL};
-} // namespace countsites
-} // namespace evenbetter
+}
+}

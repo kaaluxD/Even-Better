@@ -242,9 +242,9 @@ struct Color4f {
     float a = 1.0f;
 };
 
-#endif // defined(__aarch64__)
+#endif
 
-} // namespace
+}
 
 #if defined(__aarch64__)
 
@@ -482,11 +482,11 @@ bool tryBuildPetOwnerLine(
     return true;
 }
 
-} // namespace
+}
 
-#endif // defined(__aarch64__)
+#endif
 
-} // namespace evenbetter::petowner
+}
 
 #if defined(__aarch64__)
 
@@ -690,7 +690,6 @@ void ebPetOwnerExtractNameTagsImpl(
 
     syncPlayerListOnce(g_tlsFrame);
 
-    // Periodically persist newly discovered owners every ~512 frames (~4-8s) without blocking UI
     if ((g_flushTickCounter.fetch_add(1u, std::memory_order_relaxed) & 0x1FFu) == 0u) {
         flushKnownOwners();
     }
@@ -812,9 +811,9 @@ void ebPetOwnerExtractNameTagsImpl(
     }
 }
 
-} // extern "C"
+}
 
-#endif // defined(__aarch64__)
+#endif
 
 namespace evenbetter::petowner {
 
@@ -1002,4 +1001,4 @@ bool isInstalled() noexcept {
 #endif
 }
 
-} // namespace evenbetter::petowner
+}

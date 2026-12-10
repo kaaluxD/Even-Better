@@ -921,16 +921,8 @@ bool installExpandedHooks(Diagnostics& diagnostics, bool verifiedImage) noexcept
                     "Expanded hooks refused: verified image base or safe reader is unavailable.");
                 return false;
             }
-            // Per-site fault isolation: a site whose bytes were rewritten
-            // by a co-installed mod (or any other mismatch) disables only
-            // the feature that needs it, never the whole group.
             std::array<std::uintptr_t, VerifiedSiteCount> addresses{};
             std::array<bool, VerifiedSiteCount> siteOk{};
-            // Overlay mode: when BedrockTools is resident, let it resolve
-            // the sites it knows with its own scanner and trust that
-            // result (cross-checked against the expected 1.26.70 offset)
-            // instead of re-verifying bytes BedrockTools may already have
-            // hooked. Unmapped sites keep EvenBetter's own verification.
             const bool overlay = bedrocktools::present();
             if (overlay) {
                 particle_interactions::probeLog(
@@ -941,12 +933,12 @@ bool installExpandedHooks(Diagnostics& diagnostics, bool verifiedImage) noexcept
             constexpr std::array<int, VerifiedSiteCount> kOverlaySignatureIds{{
                 bedrocktools::kSigGuiDataAddMessage,
                 bedrocktools::kSigActorGetNameTag,
-                -1, // ActorGetHealthWrapper: no BedrockTools equivalent
-                -1, // ActorQueryHurtTime: no BedrockTools equivalent
+                -1,
+                -1,
                 bedrocktools::kSigItemRendererRenderGuiItemNew,
                 bedrocktools::kSigChatScreenOpen,
                 bedrocktools::kSigGameModeStartDestroyBlock,
-                -1, // GameModeContinueDestroyBlock: no BedrockTools equivalent
+                -1,
             }};
             const auto hookPriority = overlay ? pl::memory::HookPriority::Low
                                               : pl::memory::HookPriority::Normal;
@@ -1171,7 +1163,6 @@ void expandedOnRender(void* levelRenderer, void* screenContext, void* parameters
         thread_local std::vector<pl::modmenu::DrawCommand> t_vignetteCommands;
         thread_local std::vector<pl::modmenu::DrawCommand> t_petCommands;
 
-        // 1. Chat Notify unread badge
         if (chatWantDraw) {
             t_chatCommands.clear();
             constexpr float badgeSize = 20.0f;
@@ -1189,7 +1180,6 @@ void expandedOnRender(void* levelRenderer, void* screenContext, void* parameters
             submit(g_moduleIds[static_cast<std::size_t>(Feature::ChatNotify)], kEmptyCommands);
         }
 
-        // 2. Damage Vignette (quantized + cached so steady health skips rebuild & IPC)
         if (vignetteEnabled) {
             const float damagePulse = pulseAlpha(
                     g_damagePulseAt.load(std::memory_order_acquire), now, 0.6);
@@ -1225,7 +1215,6 @@ void expandedOnRender(void* levelRenderer, void* screenContext, void* parameters
             submit(g_moduleIds[static_cast<std::size_t>(Feature::DamageVignette)], kEmptyCommands);
         }
 
-        // 3. Loot Beams world pass
         if (lootEnabled && levelRenderer && screenContext) {
             const auto base = g_base.load(std::memory_order_acquire);
             const auto read = g_read.load(std::memory_order_acquire);
@@ -1299,7 +1288,6 @@ void expandedOnRender(void* levelRenderer, void* screenContext, void* parameters
             }
         }
 
-        // 4. Pet Companion HUD overlay
         if (petEnabled) {
             t_petCommands.clear();
             pet::appendPetCommands(surface.width, surface.height, now, t_petCommands);

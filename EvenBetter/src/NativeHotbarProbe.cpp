@@ -96,14 +96,14 @@ std::uint64_t monotonicCoarseNs() noexcept {
 }
 
 struct PageTlbEntry {
-    std::uintptr_t page{1}; // 1 = sentinel invalid (never page-aligned)
+    std::uintptr_t page{1};
     std::uint64_t validUntilNs{};
 };
 
-constexpr std::size_t kPageTlbSlots = 32; // power of two
+constexpr std::size_t kPageTlbSlots = 32;
 constexpr std::uintptr_t kPageSize = 4096U;
 constexpr std::uintptr_t kPageMask = ~(kPageSize - 1U);
-constexpr std::uint64_t kPageTlbTtlNs = 4000000ULL; // 4 ms (< half a 120 Hz frame)
+constexpr std::uint64_t kPageTlbTtlNs = 4000000ULL;
 
 thread_local std::array<PageTlbEntry, kPageTlbSlots> g_tlsPageTlb{};
 
@@ -115,7 +115,6 @@ bool copyReadable(void* output, std::uintptr_t source, std::size_t bytes) noexce
     if (!source || !bytes || bytes > 8192 || source > std::numeric_limits<std::uintptr_t>::max() - bytes)
         return false;
 
-    // 1. O(1) zero-syscall fast path for pinned libminecraftpe.so segments (vtables, rodata, text).
     const std::size_t pinnedCount = g_pinnedRangeCount.load(std::memory_order_acquire);
     for (std::size_t i = 0; i < pinnedCount; ++i) {
         const auto& r = g_pinnedRanges[i];
@@ -125,7 +124,6 @@ bool copyReadable(void* output, std::uintptr_t source, std::size_t bytes) noexce
         }
     }
 
-    // 2. Thread-local 4 KB page-residency micro-TLB for small/medium intra-frame heap reads.
     const std::uintptr_t firstPage = source & kPageMask;
     const std::uintptr_t lastPage = (source + bytes - 1U) & kPageMask;
     const std::uint64_t nowNs = monotonicCoarseNs();
@@ -250,7 +248,6 @@ int hasCoInstalledHookMod(dl_phdr_info* info, std::size_t, void* data) {
     if (!info || !info->dlpi_name) return 0;
     const char* leaf = std::strrchr(info->dlpi_name, '/');
     leaf = leaf ? leaf + 1 : info->dlpi_name;
-    // Detect BedrockTools or similar co-installed mods that hook shared sites on enable().
     if (std::strstr(leaf, "bedrocktools") || std::strstr(leaf, "BedrockTools")) {
         *static_cast<bool*>(data) = true;
         return 1;
@@ -404,13 +401,11 @@ void run(Diagnostics& diagnostics) {
                         setExactEngineImage(image.base, copyReadable);
                         setExpandedImage(image.base, copyReadable);
                     }
-                    // Side-by-side ordering with BedrockTools: only perform the full 8 s
-                    // trampoline poll when BedrockTools is actually loaded in the process.
                     {
                         const std::uintptr_t sharedSites[] = {
-                            image.base + 0xa4d327c, // Actor::normalTick
-                            image.base + 0x91f8be0, // ContainerScreenController::open
-                            image.base + 0xf99eac8, // GameMode::useItemOn
+                            image.base + 0xa4d327c,
+                            image.base + 0x91f8be0,
+                            image.base + 0xf99eac8,
                         };
                         bool coModLoaded = false;
                         dl_iterate_phdr(hasCoInstalledHookMod, &coModLoaded);

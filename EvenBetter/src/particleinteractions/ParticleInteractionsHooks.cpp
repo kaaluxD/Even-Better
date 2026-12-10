@@ -26,7 +26,6 @@ std::atomic<bool> installed{false};
 std::atomic<bool> modEnabled{true};
 std::atomic<bool> effectPlacement{true};
 std::atomic<bool> effectBreaking{true};
-// Persistent static trampoline slots are required for hook chaining.
 pl::memory::FuncPtr origUse=nullptr,origChanged=nullptr;
 SourceFn getSource=nullptr;
 pl::memory::HookHandle* useHandle=nullptr;pl::memory::HookHandle* changeHandle=nullptr;
@@ -103,7 +102,6 @@ void changedDetour(void* renderer,void* bs,const Pos* pos,std::uint32_t layer,co
  if(modEnabled.load(std::memory_order_acquire))
   runtimeObserveAmbient(BlockPos{pos->x,pos->y,pos->z},blockName(newBlock));
  if(!intent.depth||intent.source!=reinterpret_cast<std::uintptr_t>(bs)){
-  // Block breaking: a block became air outside any placement scope.
   if(modEnabled.load(std::memory_order_acquire)&&effectBreaking.load(std::memory_order_acquire)&&layer==0){
    const auto oldNameB=blockName(oldBlock),newNameB=blockName(newBlock);
    const auto oldId=shortId(oldNameB),newId=shortId(newNameB);
@@ -149,9 +147,6 @@ void worker(){
  if(!cp::bedrock::matches_supported_game()){logLine("unsupported or missing game build; hooks not installed");return;}
  std::uintptr_t base=0;dl_iterate_phdr(findBase,&base);if(!base){logLine("game base not found");return;}
  if(hasCoInstalledHookMod()){
-  // Side-by-side ordering: GameMode::useItemOn is also resolved by
-  // BedrockTools. Wait until a co-installed mod's trampoline is present
-  // there (then chain on top), or time out if it doesn't hook.
   const auto useAddr=base+0x0f99eac8;
   for(int wait=0;wait<32;++wait){
    std::uint32_t w0=0,w1=0;std::memcpy(&w0,reinterpret_cast<const void*>(useAddr),4);std::memcpy(&w1,reinterpret_cast<const void*>(useAddr+4),4);
@@ -168,8 +163,6 @@ void worker(){
  const auto* gm=reinterpret_cast<const std::uintptr_t*>(base+0x13e1eca0);const auto* lr=reinterpret_cast<const std::uintptr_t*>(base+0x13be5b30);
  auto guardOk=[&](std::uintptr_t a,const unsigned char* want,std::size_t n){
    if(bytes(a,want,n))return true;
-   // Another mod (e.g. BedrockTools) hooked first: GlossHook replaces the
-   // prologue with LDR x16,#8 / BR x16 / abs target. Accept the chain.
    std::uint32_t w0=0,w1=0;auto rd=[&](std::uintptr_t at,void* out,std::size_t len){std::memcpy(out,reinterpret_cast<const void*>(at),len);};
    rd(a,&w0,4);rd(a+4,&w1,4);
    return (w0&0xFF000000u)==0x58000000u&&(w1&0xFFFFFC00u)==0xD61F0000u&&(w0&0x1Fu)==((w1>>5)&0x1Fu);

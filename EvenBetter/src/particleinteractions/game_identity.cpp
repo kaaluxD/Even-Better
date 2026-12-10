@@ -13,7 +13,6 @@ int find_module(dl_phdr_info* info,std::size_t,void* arg){
  auto* state=static_cast<Search*>(arg);
  for(std::size_t i=0;i<info->dlpi_phnum;++i){const auto& note=info->dlpi_phdr[i];if(note.p_type!=PT_NOTE||!note.p_memsz||note.p_memsz>1048576)continue;
   bool readable=false;
-  // Ensure whole note segment is inside a mapped readable PT_LOAD segment.
   for(std::size_t j=0;j<info->dlpi_phnum;++j){const auto& load=info->dlpi_phdr[j];if(load.p_type!=PT_LOAD||!(load.p_flags&PF_R)||note.p_vaddr<load.p_vaddr)continue;auto delta=note.p_vaddr-load.p_vaddr;if(delta<=load.p_memsz&&note.p_memsz<=load.p_memsz-delta){readable=true;break;}}
   if(!readable)continue;
   auto ptr=reinterpret_cast<const std::uint8_t*>(info->dlpi_addr+note.p_vaddr);auto id=gnu_build_id(ptr,static_cast<std::size_t>(note.p_memsz));if(!id.empty()){state->id=std::move(id);return 1;}

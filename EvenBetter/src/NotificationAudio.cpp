@@ -12,8 +12,6 @@ constexpr float kTau = std::numbers::pi_v<float> * 2.0f;
 constexpr float kDurationSeconds = 0.40f;
 constexpr float kSecondNoteOnset = 0.085f;
 
-// Discord-style two-note notification chime: a soft bell, then a brighter bell
-// a minor third above it. Synthesised because AAudio consumes PCM, not mp3.
 struct Bell {
     float onset;
     float frequency;
@@ -22,25 +20,23 @@ struct Bell {
 };
 
 constexpr std::array<Bell, 2> kBells{{
-    {0.000f, 830.61f, 0.190f, 0.85f},   // G#5
-    {kSecondNoteOnset, 1046.50f, 0.240f, 1.00f},  // C6
+    {0.000f, 830.61f, 0.190f, 0.85f},
+    {kSecondNoteOnset, 1046.50f, 0.240f, 1.00f},
 }};
 
 float bellAt(const Bell& bell, float t) noexcept {
     const float age = t - bell.onset;
     if (age < 0.0f) return 0.0f;
-    // 4 ms attack removes the click a pure exponential would start with.
     const float attack = std::min(1.0f, age / 0.004f);
     const float envelope = attack * std::exp(-age / bell.decay);
     const float phase = kTau * bell.frequency * age;
-    // Inharmonic-ish partials give it a struck-bell rather than a beep quality.
     const float partials = std::sin(phase) + 0.42f * std::sin(phase * 2.003f)
             + 0.16f * std::sin(phase * 3.01f + 0.35f)
             + 0.07f * std::sin(phase * 4.71f);
     return envelope * partials * bell.gain;
 }
 
-}  // namespace
+}
 
 NotificationAudio& NotificationAudio::instance() noexcept {
     static NotificationAudio audio;
@@ -66,7 +62,6 @@ bool NotificationAudio::openLocked() noexcept {
     AAudioStreamBuilder_setChannelCount(builder, 2);
     AAudioStreamBuilder_setSharingMode(builder, AAUDIO_SHARING_MODE_SHARED);
     AAudioStreamBuilder_setPerformanceMode(builder, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
-    // USAGE_GAME so the chime mixes with gameplay instead of ducking it.
     AAudioStreamBuilder_setUsage(builder, AAUDIO_USAGE_GAME);
     AAudioStreamBuilder_setDataCallback(builder, &NotificationAudio::writeCallback, this);
 
@@ -94,7 +89,7 @@ bool NotificationAudio::openLocked() noexcept {
     channels_ = channels;
     if (rate_ != rate) {
         rate_ = rate;
-        samples_.clear();  // resample-dependent buffer; rebuilt below
+        samples_.clear();
     }
     if (AAudioStream_requestStart(stream_) != AAUDIO_OK) {
         AAudioStream_close(stream_);
@@ -113,7 +108,6 @@ void NotificationAudio::synthesize() noexcept {
         const float t = static_cast<float>(i) / static_cast<float>(rate_);
         float value{};
         for (const auto& bell : kBells) value += bellAt(bell, t);
-        // Short fade-out so the tail cannot click when the voice retires.
         const float tail = static_cast<float>(count - i) / static_cast<float>(rate_) ;
         value *= std::min(1.0f, tail / 0.010f);
         samples_[i] = Sample{value, value};
@@ -138,7 +132,6 @@ void NotificationAudio::play() noexcept {
     Voice* voice = std::find_if(std::begin(voices_), std::end(voices_),
                                 [](const Voice& candidate) { return !candidate.active; });
     if (!voice) {
-        // Steal the voice closest to finishing rather than dropping the ping.
         voice = std::max_element(std::begin(voices_), std::end(voices_),
                                  [](const Voice& a, const Voice& b) { return a.position < b.position; });
     }
@@ -171,8 +164,6 @@ aaudio_data_callback_result_t NotificationAudio::writeCallback(AAudioStream*, vo
     const int channels = self.channels_ == 2 ? 2 : 1;
     std::fill_n(output, static_cast<std::size_t>(numFrames) * static_cast<std::size_t>(channels), 0.0f);
 
-    // Never block the realtime audio thread; a dropped frame is inaudible, a
-    // deadlock with the game thread is not.
     std::unique_lock lock(self.voicesMutex_, std::try_to_lock);
     if (!lock.owns_lock()) return AAUDIO_CALLBACK_RESULT_CONTINUE;
     if (self.samples_.empty()) return AAUDIO_CALLBACK_RESULT_CONTINUE;
@@ -201,4 +192,4 @@ aaudio_data_callback_result_t NotificationAudio::writeCallback(AAudioStream*, vo
     return AAUDIO_CALLBACK_RESULT_CONTINUE;
 }
 
-}  // namespace evenbetter
+}

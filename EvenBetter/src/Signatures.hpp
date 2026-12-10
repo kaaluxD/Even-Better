@@ -1,10 +1,7 @@
 #pragma once
 
-// Generated from the exact Minecraft Bedrock 1.26.70 target ELF.
-// Full fixed-byte signatures are deliberately pinned to this build ID.
 namespace fastxpbottle::sigs {
 
-// PlayerApplyItemCooldown @ 0xfc05174; 160 fixed bytes
 inline constexpr char PlayerApplyItemCooldown[] =
     " FF 83 02 D1 FD 7B 06 A9 F7 3B 00 F9 F6 57 08 A9"
     " F4 4F 09 A9 FD 83 01 91 56 D0 3B D5 F4 03 00 AA"
@@ -17,7 +14,6 @@ inline constexpr char PlayerApplyItemCooldown[] =
     " 40 01 00 37 A8 02 40 F9 08 A1 41 F9 E0 03 15 AA"
     " 00 01 3F D6 E2 03 00 2A E1 A3 00 91 63 02 00 12";
 
-// PlayerIsItemOnCooldown @ 0xfc1975c; 160 fixed bytes
 inline constexpr char PlayerIsItemOnCooldown[] =
     " FD 7B BE A9 F3 0B 00 F9 FD 03 00 91 28 00 40 F9"
     " F3 03 00 AA E0 03 01 AA 08 9D 41 F9 00 01 3F D6"
@@ -30,7 +26,6 @@ inline constexpr char PlayerIsItemOnCooldown[] =
     " C1 3C EE 94 E8 2A 02 D0 17 A1 42 F9 F7 0A 00 B4"
     " E8 02 40 39 A8 0A 00 34 E8 2A 02 D0 14 A5 42 F9";
 
-// LocalPlayerNormalTick @ 0xa4d327c; 160 fixed bytes
 inline constexpr char LocalPlayerNormalTick[] =
     " E8 0F 19 FC FD 7B 01 A9 FC 6F 02 A9 FA 67 03 A9"
     " F8 5F 04 A9 F6 57 05 A9 F4 4F 06 A9 FD 43 00 91"
@@ -43,7 +38,6 @@ inline constexpr char LocalPlayerNormalTick[] =
     " 00 01 3F D6 88 0C 80 52 F4 03 15 AA 68 CA 0C B9"
     " 7F E2 39 39 60 22 00 91 DA 50 4D 94 20 6C 00 36";
 
-// BasicTimerResetInterval @ 0x13602d44; 160 fixed bytes
 inline constexpr char BasicTimerResetInterval[] =
     " E8 0F 1E FC FD FB 00 A9 F3 0F 00 F9 FD 23 00 91"
     " F3 03 00 AA 00 18 40 F9 40 01 00 B4 08 00 40 F9"
@@ -56,7 +50,6 @@ inline constexpr char BasicTimerResetInterval[] =
     " C0 03 5F D6 83 F0 8F 96 FD 7B BE A9 F3 0B 00 F9"
     " FD 03 00 91 00 E4 00 2F 01 00 40 FD 00 C0 22 1E";
 
-// ClientBaiExecutor @ 0x8e91b94; 192 fixed bytes
 inline constexpr char ClientBaiExecutor[] =
     " FF 43 06 D1 FD 7B 13 A9 FC 6F 14 A9 FA 67 15 A9"
     " F8 5F 16 A9 F6 57 17 A9 F4 4F 18 A9 FD C3 04 91"
@@ -71,7 +64,6 @@ inline constexpr char ClientBaiExecutor[] =
     " 33 00 80 52 E0 13 02 91 90 AF 2D 95 68 17 40 F9"
     " A9 83 5E F8 1F 01 09 EB 81 35 00 54 E0 03 13 2A";
 
-// GameModeContinueBuildBlock @ 0xf99e0c0; 192 fixed bytes
 inline constexpr char GameModeContinueBuildBlock[] =
     " FF 43 05 D1 EA 6B 00 FD E9 23 0E 6D FD 7B 0F A9"
     " FC 6F 10 A9 FA 67 11 A9 F8 5F 12 A9 F6 57 13 A9"
@@ -86,4 +78,4 @@ inline constexpr char GameModeContinueBuildBlock[] =
     " E0 03 16 AA 51 06 EF 97 08 00 40 F9 F6 03 00 AA"
     " 08 09 40 F9 E1 03 14 AA 00 01 3F D6 88 02 40 F9";
 
-}  // namespace fastxpbottle::sigs
+}

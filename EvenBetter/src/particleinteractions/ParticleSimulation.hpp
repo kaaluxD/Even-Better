@@ -1,7 +1,4 @@
 #pragma once
-// Standalone subset of ParticleInteractionsParticle.tick, adapted from the
-// Enchanted-Games Particle Interactions source (CC BY-NC 4.0). Not a complete
-// Java-to-Bedrock conversion: no wind, swirl, spin, events or fluid detection.
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -21,8 +18,6 @@ inline bool valid(const Particle& p)noexcept{
  for(double n:numbers)if(!std::isfinite(n)||std::abs(n)>1000000.0)return false;
  return p.lifetime>0&&p.lifetime<=12000&&p.age<=p.lifetime&&p.friction>=0&&p.friction<=1;
 }
-// move receives proposed displacement and returns actual movement after
-// collision, plus updated ground flag. Call on owning thread only.
 template<typename Move> bool tick(Particle& p,Move&& move){
  if(p.removed)return false;
  p.previous=p.position;

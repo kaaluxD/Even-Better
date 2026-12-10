@@ -1,6 +1,4 @@
 #pragma once
-// CPU-only placement orchestrator, not hooked to Minecraft. Upstream block
-// states must first be translated to Java-style StateRef by a validated adapter.
 #include "PlacementPolicy.hpp"
 #include "UpstreamBlockRules.hpp"
 #include "UpstreamEmitters.hpp"
@@ -27,8 +25,6 @@ template<class RNG,class Custom,class Vanilla> PlacementStats simulatePlacement(
   if(type!="particle_interactions"){++result.unsupported;return;}
   auto def=findParticleDefinition(emitter->particle);if(!def){++result.unsupported;return;}
   Particle particle{};if(!makeParticle(*def,world,velocity,rng,particle)){++result.unsupported;return;}
-  // Emission callback gets the definition and override so it can eventually
-  // resolve appearance/components. Ownership stays with the callback.
   custom(*def,*emitter,particle);++result.custom;
  };
  if(std::string_view(origin)=="block/broken"){

@@ -1,6 +1,4 @@
 #pragma once
-// Subset of upstream instantiation; events, wind, bounce, collision dimensions,
-// rendering, component overrides, and appearance are NOT implemented.
 #include "ParticleSimulation.hpp"
 #include "UpstreamParticleData.hpp"
 #include <cmath>
