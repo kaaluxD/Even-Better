@@ -1,0 +1,11 @@
+{
+  "type": "preload-native",
+  "name": "EvenBetter",
+  "author": "yan",
+  "version": "1.4.1",
+  "description": "Makes your game Even Better",
+  "minecraft_versions": ["1.26.70"],
+  "entry": "libevenbetter.so",
+  "icon": "icon.png",
+  "overwrite_files": ["icon.png"]
+}

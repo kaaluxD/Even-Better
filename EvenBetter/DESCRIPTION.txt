@@ -1,0 +1,37 @@
+Even Better
+Version: 1.4.1
+For: Minecraft PE 1.26.70 (Levi Launcher, Android)
+
+Makes your game Even Better.
+
+A quality-of-life mod with 14 user-facing modules:
+
+1. Aim Indicator - Full crosshair addon suite: entity/player aim indicator (with Players Only filter), projectile & melee hitmarkers, elytra wing indicator, firework rocket duration progress bar, target shield & shield-break indicator, center crosshair toggle, dynamic invert or custom color, scale, and X/Y offsets.
+
+2. Smart Hotbar Counts - Hotbar item counts also include matching items in your inventory, not just the hotbar stack.
+
+3. Combat Hitbox - Shows hitboxes, eye line, and look direction around players and mobs with customizable colors, line width, and offset.
+
+4. Utilities Swap - Swap between chestplate and elytra or switch between sword and axe with one tap using on-screen buttons or keybinds.
+
+5. Chat Notify - Get an alert badge and sound when your trigger word or @mention appears in chat, with automatic text highlighting.
+
+6. Damage Vignette - A red vignette closes in as your health gets low, and pulses when you take damage.
+
+7. Smooth Animations - Split into two sections: Smooth Inventory (items slide smoothly between container slots) and Smooth HUD (hotbar selector glides smoothly between slots with adjustable speed).
+
+8. Loot Beams - Dropped items with rarity shine a rarity-colored light beam into the sky so good loot is easy to spot.
+
+9. No Delay - Two toggles in one module: No break Delay removes the wait between breaking blocks in both Survival and Creative, and No Xp Bottle delay removes the throw delay on experience bottles across air, entity, and block targets.
+
+10. Quick Swap - Arm the Quick Swap button, open any container, and tap items to instantly transfer them between the container and your inventory.
+
+11. Particle Interactions - Particles when placing and breaking blocks, tilling, stripping and flattening, using anvils, grindstones and stonecutters, plus ambient embers, sparks, and lava bubbles. (Port of Enchanted-Games' Particle Interactions, CC BY-NC 4.0.)
+
+12. Pet Companion - Animated pixel cat that wanders the screen; override sprites via CustomizePet PNGs.
+
+13. Visible Barriers - Renders invisible barrier, light, and structure void blocks at all times without holding the item.
+
+14. Pet Owner - Displays the owner's name above tamed pets, persisting known player names across sessions.
+
+All modules can be turned on or off individually in the mod menu.
