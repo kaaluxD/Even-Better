@@ -10,7 +10,6 @@ inline const appearance_data::Appearance* findAppearance(std::string_view id)noe
  for(const auto& a:appearance_data::appearances)if(id==a.id)return &a;
  return nullptr;
 }
-// Appearance values are sampled once at spawn, as in the upstream Java mod.
 template<class Random> bool appearanceValue(unsigned index, Random& next, double& out) noexcept {
  if(index>=std::size(appearance_data::providers))return false;
  const auto& p=appearance_data::providers[index];
@@ -37,7 +36,6 @@ inline void tickAppearance(AppearanceMotion& a,bool onGround) noexcept {
  if(!reached)a.speed+=a.acceleration/2; a.previousSpin=a.spin;
  if(!onGround)a.spin+=a.speed/6.5f;
 }
-// randomOnSpawn must be saved at spawn to avoid leaf sprite flickering.
 inline const appearance_data::Sprite* appearanceSprite(const appearance_data::Appearance& a,double age,double randomOnSpawn,double randomPerTick)noexcept{
  if(std::string_view(a.textureKind)!="sprites"||!a.count||a.begin>std::size(appearance_data::sprites)||a.count>std::size(appearance_data::sprites)-a.begin)return nullptr;
  double sample=0;const std::string_view cycle=a.cycle;
@@ -49,8 +47,6 @@ inline const appearance_data::Sprite* appearanceSprite(const appearance_data::Ap
  sample=std::clamp(sample,0.0,1.0);auto i=std::min(static_cast<unsigned>(sample*a.count),a.count-1);
  return &appearance_data::sprites[a.begin+i];
 }
-// When Java vanilla leaf sprites are unavailable, use bundled generic leaf art.
-// This is an approximation, not the original vanilla texture.
 inline const appearance_data::Sprite* availableAppearanceSprite(const appearance_data::Appearance& a,double age,double spawn,double perTick)noexcept {
  auto* original=appearanceSprite(a,age,spawn,perTick);if(original&&original->inAtlas)return original;
  const std::string_view id=a.id;

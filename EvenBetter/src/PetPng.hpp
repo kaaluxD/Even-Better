@@ -17,7 +17,7 @@ namespace evenbetter::petpng {
 struct Image {
     std::uint32_t width{};
     std::uint32_t height{};
-    std::vector<std::uint8_t> rgba;  // width * height * 4
+    std::vector<std::uint8_t> rgba;
     bool valid() const noexcept {
         return width > 0 && height > 0 && rgba.size() == width * height * 4;
     }
@@ -57,7 +57,6 @@ struct BitReader {
 };
 
 struct Huffman {
-    // Canonical Huffman decoding by counting codes per length.
     std::array<std::uint16_t, 16> counts{};
     std::vector<std::uint16_t> symbols;
 
@@ -144,12 +143,11 @@ inline bool inflateBlock(BitReader& reader, const Huffman& lit, const Huffman& d
 inline bool inflate(const std::uint8_t* data, std::size_t size,
                     std::vector<std::uint8_t>& out) noexcept {
     if (size < 2) return false;
-    BitReader reader{data + 2, size - 2, 0, 0, 0};  // skip zlib header
+    BitReader reader{data + 2, size - 2, 0, 0, 0};
     for (;;) {
         std::uint32_t finalBlock{}, type{};
         if (!reader.take(1, finalBlock) || !reader.take(2, type)) return false;
         if (type == 0) {
-            // Stored: drop to byte boundary in the underlying stream.
             const std::size_t consumedBits = reader.pos * 8 - reader.bitCount;
             std::size_t bytePos = (consumedBits + 7) / 8;
             if (bytePos + 4 > reader.size) return false;
@@ -269,7 +267,7 @@ inline void appendChunk(std::vector<std::uint8_t>& out, const char* type,
     appendBe32(out, crc32(out.data() + crcStart, 4 + body.size()));
 }
 
-} // namespace detail
+}
 
 /* --- Decode -------------------------------------------------------------- */
 
@@ -412,4 +410,4 @@ inline std::vector<std::uint8_t> encode(const Image& image) {
     return out;
 }
 
-} // namespace evenbetter::petpng
+}

@@ -1,7 +1,4 @@
 #pragma once
-// Pure data evaluator matching the shipped upstream default override rule files.
-// Identifiers, tags and property values are Java data; callers MUST translate
-// Bedrock registry identifiers and states before using this in Minecraft.
 #include "RuleEngine.hpp"
 #include "UpstreamBlockData.hpp"
 namespace particle_interactions {
@@ -27,9 +24,9 @@ inline std::vector<WeightedChoice> upstreamBlockOverrides(const StateRef& state,
   auto existing=std::find_if(result.begin(),result.end(),[&](const WeightedChoice& x){return x.value==w.overrideId;});
   if(existing==result.end())result.push_back({w.overrideId,w.weight});
   else if(w.weight<=std::numeric_limits<std::uint32_t>::max()-existing->weight)existing->weight+=w.weight;
-  else return {}; // fail closed on overflow
+  else return {};
  }
  result.erase(std::remove_if(result.begin(),result.end(),[](const auto& x){return x.weight==0;}),result.end());
- return result; // empty => upstream default preset; caller implements fallback
+ return result;
 }
 }

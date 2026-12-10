@@ -17,7 +17,6 @@ inline bool isWaterName(std::string_view n) noexcept {
  if(n.starts_with("minecraft:"))n.remove_prefix(10);
  return n=="water"||n=="flowing_water"||n=="bubble_column";
 }
-// Candidate only. World updates alone cannot prove a player placed a block.
 inline bool candidate(std::string_view oldName,std::string_view newName,unsigned layer) noexcept {
  return layer==0&&!oldName.empty()&&!newName.empty()&&emptyOrFluid(oldName)&&!emptyOrFluid(newName);
 }
@@ -30,8 +29,6 @@ template<std::size_t N> struct Deduplicator {
  }
  void clear()noexcept{size=next=0;}
 };
-// Cuboid edge sampling model derived from upstream's per-shape-edge method.
-// Real block shapes require a validated Bedrock VoxelShape API; this is pure geometry.
 template<typename Emit> void cuboidEdges(Vec3 lo,Vec3 hi,unsigned maxPerEdge,Emit emit){
  if(maxPerEdge==0||!std::isfinite(lo.x)||!std::isfinite(lo.y)||!std::isfinite(lo.z)||!std::isfinite(hi.x)||!std::isfinite(hi.y)||!std::isfinite(hi.z)||hi.x<=lo.x||hi.y<=lo.y||hi.z<=lo.z)return;
  maxPerEdge=std::min(maxPerEdge,20u);

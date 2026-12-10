@@ -18,8 +18,6 @@
 namespace evenbetter {
 namespace {
 
-// 1.26.70 file VAs (image base 0) used to derive the runtime base and
-// read-only consistency anchors before installing hooks.
 constexpr uintptr_t kUseItemVA = 0xf99f958;
 constexpr uintptr_t kUseItemAsAttackVA = 0xf99fea8;
 constexpr uintptr_t kUseItemOnVA = 0xf99eac8;
@@ -30,39 +28,28 @@ constexpr uintptr_t kBaiExecutorVA = 0x8e91b94;
 constexpr uintptr_t kContinueBuildBlockVA = 0xf99e0c0;
 constexpr uintptr_t kApplyCooldownVA = 0xfc05174;
 constexpr uintptr_t kIsOnCooldownVA = 0xfc1975c;
-// PLT stub for std::__ndk1::chrono::steady_clock::now() in 1.26.70.
 constexpr uintptr_t kGameSteadyClockNowVA = 0x137b43e0;
-// GameMode vtable (1.26.70) and LocalPlayer::getCarriedItem body, used
-// as read-only consistency anchors before anything is hooked/called.
 constexpr uintptr_t kGameModeVtableVA = 0x13e1eca0;
 constexpr uintptr_t kLocalPlayerGetCarriedItemVA = 0xfc1134c;
 
-// Target ItemStack fields: count byte at +0x22, valid byte at +0x23,
-// ItemStack+0x8 -> item counter, then +0 -> Item*.
 constexpr std::size_t kItemStackItemCounter = 0x8;
 constexpr std::size_t kItemStackCount = 0x22;
 constexpr std::size_t kItemStackValid = 0x23;
 constexpr std::size_t kItemGetDescriptionIdVtableIndex = 5;
 
-// Target Player::getCarriedItem is slot 78.
 constexpr std::size_t kPlayerGetCarriedItemVtableIndex = 78;
-// Concrete ExperiencePotionItem vtable point in 1.26.70.
 constexpr uintptr_t kExperiencePotionItemVtableVA = 0x13e6b768;
-// ClientInstance's local-player virtual is slot 14.
 constexpr std::size_t kClientInstanceGetLocalPlayerVtableIndex = 14;
 constexpr std::size_t kPlayerInventoryProxy = 0x5a8;
 constexpr std::size_t kInventoryProxyEmptyFlag = 0xb0;
 constexpr std::size_t kInventoryProxyContainer = 0xb8;
-constexpr std::size_t kContainerGetItemVtableIndex = 8;  // +0x40
-// Direct selected-slot fallback: selected index at proxy+0x10;
-// vector begin/end at container+0x140/+0x148 and ItemStack stride 0x98.
+constexpr std::size_t kContainerGetItemVtableIndex = 8;
 constexpr std::size_t kInventoryProxySelectedSlot = 0x10;
 constexpr std::size_t kFillingContainerItemsBegin = 0x140;
 constexpr std::size_t kFillingContainerItemsEnd = 0x148;
 constexpr std::size_t kItemStackStride = 0x98;
 constexpr int kMaxInventorySlotsForDetection = 64;
 
-// Android (libc++) ButtonRepeater hash-node layout in InputHandler::tick.
 constexpr std::size_t kButtonTrackerTimerFromNode = 0x20;
 constexpr std::size_t kButtonTrackerButtonId = 0x10;
 constexpr std::size_t kButtonTrackerState = 0x60;
@@ -494,10 +481,10 @@ bool verifyHardcodedAnchors(uintptr_t base) {
     }
     const auto* stub =
         reinterpret_cast<const std::uint32_t*>(base + kGameSteadyClockNowVA);
-    if ((stub[0] & 0x9f00001fu) != 0x90000010u) return false;  // adrp x16
-    if ((stub[1] & 0xffc003ffu) != 0xf9400211u) return false;  // ldr x17,[x16,#..]
-    if ((stub[2] & 0xffc003ffu) != 0x91000210u) return false;  // add x16,x16,#..
-    if (stub[3] != 0xd61f0220u) return false;                  // br x17
+    if ((stub[0] & 0x9f00001fu) != 0x90000010u) return false;
+    if ((stub[1] & 0xffc003ffu) != 0xf9400211u) return false;
+    if ((stub[2] & 0xffc003ffu) != 0x91000210u) return false;
+    if (stub[3] != 0xd61f0220u) return false;
     return true;
 }
 

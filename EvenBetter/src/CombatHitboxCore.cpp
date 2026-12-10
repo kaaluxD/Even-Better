@@ -381,7 +381,6 @@ void renderCallback(void* levelRenderer, void* screenContext, void* parameters) 
         return;
     }
 
-    // Validate localPlayer is still live in the active Level before dereferencing
     const uintptr_t renderLevelPtr = *reinterpret_cast<uintptr_t*>(playerRendererPtr + 0x1140);
     if (!renderLevelPtr || renderLevelPtr < 0x1000) {
         return;

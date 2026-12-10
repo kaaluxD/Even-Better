@@ -30,10 +30,6 @@ struct StringViewArg {
     std::size_t size{};
 };
 
-// Verified 1.26.60.04_RC3 layout (0x134ee6b4):
-//   +0x00 uint64_t hash
-//   +0x08 std::string str (NDK r28c libc++_shared.so, 24 bytes)
-//   +0x20 const void* lastMatch
 struct alignas(8) RawHashedString {
     uint64_t hash{};
     std::string str{};
@@ -45,11 +41,6 @@ static_assert(sizeof(RawHashedString) == 0x30, "HashedString size mismatch");
 #endif
 static_assert(offsetof(RawHashedString, str) == 0x08, "HashedString::str offset mismatch");
 
-// Verified 1.26.60.04_RC3 layout (0x135264e0):
-//   +0x00 int32_t fileSystem (0 = UserPackage)
-//   +0x08 std::string path (24 bytes)
-//   +0x20 uint64_t pathHash
-//   +0x28 uint64_t fullHash
 struct alignas(8) RawResourceLocation {
     int32_t fileSystem{};
     int32_t pad{};
@@ -62,13 +53,11 @@ static_assert(sizeof(RawResourceLocation) == 0x30, "ResourceLocation size mismat
 #endif
 static_assert(offsetof(RawResourceLocation, path) == 0x08, "ResourceLocation::path offset mismatch");
 
-// Verified 1.26.60.04_RC3 layout (0x117a878c): 16-byte shared_ptr<RenderMaterialInfo>.
 struct alignas(8) RawMaterialPtr {
     std::shared_ptr<void> info{};
 };
 static_assert(sizeof(RawMaterialPtr) == 0x10, "MaterialPtr size mismatch");
 
-// Verified 1.26.60.04_RC3 layout (0x117b5c0c / 0x117b5dc4): 32-byte pair of shared_ptrs.
 struct alignas(8) RawTexturePtr {
     uint64_t words[4]{};
 };
@@ -88,11 +77,6 @@ struct alignas(8) RawTextureVariant2 {
 };
 static_assert(offsetof(RawTextureVariant2, index) == 0x18, "TextureVariant2 index offset mismatch");
 
-// Verified 1.26.60.04_RC3 layout for PNG decode & GPU upload pipeline:
-//   - RawImageData (0x30 B): [+0x00] fmt/w/h/cnt, [+0x18] mce::Blob (24B)
-//   - RawCgImageBuffer (0x30 B): [+0x00] mce::Blob (24B), [+0x18] w/h/fmt/cnt
-//   - RawTextureContainer (0x70 B): [+0x00] std::shared_ptr<TextureContainerData> (16B) + metadata
-//   - RawDecodeStatus (0x18 B, returned via sret x8): [+0x10] uint8_t ok (1 = success)
 struct alignas(16) RawImageData {
     uint8_t bytes[0x30]{};
 };
@@ -110,44 +94,33 @@ struct alignas(8) RawDecodeStatus {
 static_assert(sizeof(RawDecodeStatus) == 0x18, "DecodeStatus size mismatch");
 static_assert(offsetof(RawDecodeStatus, ok) == 0x10, "DecodeStatus::ok offset mismatch");
 
-// Verified 1.26.60.04_RC3 struct offsets & vtable indices.
 namespace offsets {
-// GameMode
 inline constexpr std::size_t kGameModePlayer = 0x08;
 inline constexpr std::size_t kGameModeVSlotUseItemOn = 14;
 
-// Actor / Player
 inline constexpr std::size_t kActorLevel = 0x1F0;
 
-// ClientInstance
-inline constexpr std::size_t kClientInstanceVSlotGetCameraActor = 38; // +0x130 (0x09b8642c)
+inline constexpr std::size_t kClientInstanceVSlotGetCameraActor = 38;
 
-// Level / ClientLevel
-inline constexpr std::size_t kLevelVSlotGetTime = 134;                // +0x428 (0x10b1343c)
+inline constexpr std::size_t kLevelVSlotGetTime = 134;
 
-// BlockSource (vtable 0x13d6dcd0)
-inline constexpr std::size_t kBlockSourceVSlotGetBlock = 2;           // +0x10 (0x10371248)
-inline constexpr std::size_t kBlockSourceVSlotGetLiquidBlock = 6;     // +0x30 (0x10371548)
-inline constexpr std::size_t kBlockSourceVSlotGetDimensionId = 19;    // +0x98 (0x1036eb44)
-inline constexpr std::size_t kBlockSourceVSlotGetDimension = 38;      // +0x130 (0x1036eb04 -> [bs+0x38])
+inline constexpr std::size_t kBlockSourceVSlotGetBlock = 2;
+inline constexpr std::size_t kBlockSourceVSlotGetLiquidBlock = 6;
+inline constexpr std::size_t kBlockSourceVSlotGetDimensionId = 19;
+inline constexpr std::size_t kBlockSourceVSlotGetDimension = 38;
 
-// Dimension & Weather (verified from 0x10b3eb2c & 0x10aa0678)
 inline constexpr std::size_t kDimensionWeather = 0x1B8;
 inline constexpr std::size_t kWeatherRainLevelPrev = 0x34;
 inline constexpr std::size_t kWeatherRainLevelCurr = 0x38;
 
-// Block & BlockType
 inline constexpr std::size_t kBlockBlockType = 0x68;
 inline constexpr std::size_t kBlockTypeNameHashedString = 0xD0;
 
-// ParticleSystemInterfaceProxy (vtable 0x13a02178)
-inline constexpr std::size_t kParticleProxyVSlotAddParticleEffect = 6; // +0x30 (0x0b06104c)
+inline constexpr std::size_t kParticleProxyVSlotAddParticleEffect = 6;
 
-// LevelRenderer (vtable 0x13a54f80)
 inline constexpr std::size_t kLevelRendererVSlotDtor = 0;
 inline constexpr std::size_t kLevelRendererVSlotOnBlockChanged = 5;
 
-// BaseActorRenderContext & ScreenContext (verified from 0x0ae04b7c, 0x0ae17d48/58/74, 0x0b7f1c40)
 inline constexpr std::size_t kBarcClientInstance = 0x18;
 inline constexpr std::size_t kBarcScreenContext = 0x28;
 inline constexpr std::size_t kBarcCameraState = 0xA8;
@@ -157,13 +130,10 @@ inline constexpr std::size_t kScreenContextMatrixStackGroup = 0x18;
 inline constexpr std::size_t kScreenContextShaderConstants = 0x20;
 inline constexpr std::size_t kScreenContextTessellator = 0xB0;
 
-// MatrixStack triplet inside *(ScreenContext + 0x18) (verified from 0x0b80a740..0x0b80a78c):
-//   +0x00 ViewMatrixStack, +0x48 WorldMatrixStack, +0x90 ProjectionMatrixStack
 inline constexpr std::size_t kMatrixStackViewOffset = 0x00;
 inline constexpr std::size_t kMatrixStackWorldOffset = 0x48;
 inline constexpr std::size_t kMatrixStackProjOffset = 0x90;
 
-// mce::ShaderConstantBase layout
 inline constexpr std::size_t kShaderConstName = 0x08;
 inline constexpr std::size_t kShaderConstType = 0x28;
 inline constexpr std::size_t kShaderConstDirty = 0x29;
@@ -184,9 +154,8 @@ inline constexpr std::size_t kHintUvOffset = 0x110;
 inline constexpr std::size_t kHintUvRotation = 0x118;
 inline constexpr std::size_t kHintCurrentColor = 0x138;
 inline constexpr std::size_t kHintDarken = 0x140;
-} // namespace offsets
+}
 
-// Version-resilient wildcarded AArch64 signatures (100% verified uniquely against libminecraftpe.so 1.26.60.04_RC3).
 namespace signatures {
 inline constexpr const char* kRenderEntitiesPass =
     "EF 3B B6 6D ED 33 01 6D EB 2B 02 6D E9 23 03 6D FD 7B 04 A9 FC 6F 05 A9 FA 67 06 A9 F8 5F 07 A9 F6 57 08 A9 F4 4F 09 A9 FD 03 01 91 FF 83 10 D1";
@@ -259,7 +228,7 @@ inline constexpr const char* kGameModeUseItemOnFallback =
 inline constexpr const char* kActorGetDimensionBlockSource =
 
     "FD 7B BE A9 F4 4F 01 A9 FD 03 00 91 F3 03 00 AA 00 F4 40 F9 46 44 E1 94 73 F2 40 F9 F4 03 00 AA 01 20 00 91 00 00 80 92 51 50 2C 96 E0 00 00 B4 68 02 40 F9 01 39 40 F9 E0 03 13 AA F4 4F 41 A9";
-} // namespace signatures
+}
 
 enum class PrimitiveMode : uint8_t {
     QuadList = 1,
@@ -269,17 +238,14 @@ enum class PrimitiveMode : uint8_t {
 };
 
 struct ResolvedSymbols {
-    // Hook targets
     uintptr_t renderEntitiesPass{};
     uintptr_t particleProxyAddEffect{};
     uintptr_t gameModeUseItemOn{};
     uintptr_t levelRendererDtor{};
     uintptr_t levelRendererOnBlockChanged{};
 
-    // World / gameplay helpers
     void* (*actorGetDimensionBlockSource)(void* actor){};
 
-    // Material & Texture helpers
     void* renderMaterialGroupCommon{};
     void* renderMaterialGroupSwitchable{};
     void (*hashedStringCtor)(RawHashedString* out, const char* cstr, std::size_t len){};
@@ -293,7 +259,6 @@ struct ResolvedSymbols {
     void (*texturePtrCopy)(RawTexturePtr* dst, const RawTexturePtr* src){};
     void (*texturePtrDtor)(RawTexturePtr* self){};
 
-    // Runtime in-memory PNG -> GPU TextureGroup upload pipeline
     void (*rawBufInit)(void* blob){};
     RawDecodeStatus (*decodePngToImageBuffer)(RawImageData* outRaw, uint32_t channels,
                                               const uint8_t* pngData, std::size_t pngSize, uint32_t flags){};
@@ -303,7 +268,6 @@ struct ResolvedSymbols {
                                       const RawTextureContainer* tc, const char* tag, uint64_t opt){};
     void (*imageBufferDtor)(void* blob){};
 
-    // Tessellator & Matrix helpers
     const float* (*matrixStackGetTop)(const void* matrixStack){};
     void (*tessellatorBegin)(void* tess, uint32_t unused, uint32_t mode, int32_t maxVerts, bool buildFaceData){};
     void (*tessellatorColor4f)(void* tess, float r, float g, float b, float a){};
@@ -342,7 +306,6 @@ struct ResolvedSymbols {
     }
 };
 
-// ARM64 Android (API 30+ Scudo TBI/MTE) stores a tag in bits [63:56].
 inline bool isPlausiblePointer(uintptr_t addr) noexcept {
     const uintptr_t untagged = addr & 0x00FFFFFFFFFFFFFFull;
     return untagged >= 0x10000u && (untagged & 0x7u) == 0u && untagged < 0x0001000000000000ull;
@@ -446,4 +409,4 @@ inline uintptr_t decodeAArch64AdrpAdd(uintptr_t pc) noexcept {
     return page + imm;
 }
 
-} // namespace particular::abi
+}

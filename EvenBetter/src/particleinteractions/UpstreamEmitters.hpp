@@ -1,6 +1,4 @@
 #pragma once
-// Resolves built-in override emitter graphs. Does not spawn particles; Bedrock
-// state/biome conversion, component decoding, and renderer remain TODO.
 #include "UpstreamEmittersData.hpp"
 #include "UpstreamBlockRules.hpp"
 #include <cstdint>

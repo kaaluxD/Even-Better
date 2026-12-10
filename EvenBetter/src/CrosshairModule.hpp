@@ -9,7 +9,6 @@ bool installHooks(Diagnostics& diagnostics) noexcept;
 void applySettings(bool moduleEnabled, const CrosshairSettings& settings) noexcept;
 bool isInstalled() noexcept;
 
-// Pure state-machine & grid helpers exposed for host unit tests
 enum class SoundTriggerKind {
     None,
     ArrowHitConfirm,
@@ -24,4 +23,4 @@ enum class SoundTriggerKind {
 
 [[nodiscard]] bool isAxeIdentifier(std::string_view itemName) noexcept;
 
-} // namespace evenbetter::crosshair
+}

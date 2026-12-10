@@ -1,5 +1,4 @@
 #pragma once
-// Generated from Particle Interactions d1e88ef, CC BY-NC 4.0; do not hand edit.
 #include <cstdint>
 namespace particle_interactions::upstream {
 struct ListEntry { const char *list,*kind,*value,*property,*expected; };

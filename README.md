@@ -60,7 +60,8 @@ stable.
   tilling, stripping and flattening, and using anvils, grindstones, and
   stonecutters. It also includes ambient embers, sparks, and lava bubbles. This
   module is a port of Enchanted-Games' Particle Interactions, identified as
-  **CC BY-NC 4.0**.
+  **CC BY-NC 4.0**. Native renderer components also include code adapted from
+  Particular's `ParticleRenderer.cpp`, identified as **LGPL-3.0**.
 
 ## Installation
 

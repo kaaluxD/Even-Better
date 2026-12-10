@@ -1,5 +1,3 @@
-// Adapted from Particular's ParticleRenderer.cpp (LGPL-3.0). This bridge is
-// experimental; running a mismatched native ABI may crash Minecraft.
 #include "BedrockRenderer.hpp"
 #include "ProbeLog.hpp"
 #include "EmbeddedAtlas.hpp"
@@ -28,7 +26,6 @@ class ShaderGuard {
  struct Saved {std::uint8_t* object;float* data;float values[4];unsigned count;};
  Saved saved_[std::size(shaderSpecs)]{};unsigned count_{};
 public:
- // Do not alter any constant until ALL expected layouts validate.
  bool acquire(void* root){
   if(!abi::isPlausiblePointer(reinterpret_cast<uintptr_t>(root)))return false;
   for(unsigned i=0;i<std::size(shaderSpecs);++i){auto& spec=shaderSpecs[i];void* object=nullptr;std::memcpy(&object,static_cast<char*>(root)+spec.offset,sizeof(object));

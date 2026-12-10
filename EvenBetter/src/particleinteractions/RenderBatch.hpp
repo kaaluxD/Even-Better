@@ -1,5 +1,4 @@
 #pragma once
-// Render-thread-owned CPU batch construction only; backend submission not wired.
 #include "BillboardGeometry.hpp"
 #include <algorithm>
 #include <array>
@@ -35,8 +34,6 @@ inline RenderBatch buildRenderBatch(const std::vector<RenderSprite>& sprites,Sim
     if(sp>1e-5){rot=std::atan2(my,mx)-1.5707963267948966;stretch=float(std::clamp(sp*40.0,1.0,9.0));}
    }
    if(!billboard(s.position,camera,right,up,s.scale,s.uv,s.color,q,float(rot),stretch)){++result.skipped;continue;}
-   // Camera-relative normal determines front-facing winding.  Billboard vertices
-   // are ordered clockwise in camera-basis XY (see BillboardGeometry.hpp).
    const SimVec center{s.position.x-camera.x,s.position.y-camera.y,s.position.z-camera.z};
    const SimVec cross{right.y*up.z-right.z*up.y,right.z*up.x-right.x*up.z,right.x*up.y-right.y*up.x};
    const bool reverse=cross.x*center.x+cross.y*center.y+cross.z*center.z>0;

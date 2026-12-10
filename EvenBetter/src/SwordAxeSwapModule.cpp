@@ -255,7 +255,7 @@ void refreshButtonIcon(ButtonIcon icon, bool force) {
     }
 }
 
-} // namespace
+}
 
 void setSwordAxeEnabled(bool enabled) noexcept {
     g_moduleEnabled.store(enabled, std::memory_order_release);

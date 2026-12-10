@@ -1,7 +1,6 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
-// Derived upstream art: CC BY-NC 4.0; see LICENSE-UPSTREAM-CC-BY-NC-4.0.txt.
 namespace particle_interactions::embedded_atlas {
 inline constexpr std::uint8_t png[]={
  0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0x00,0x00,0x00,0x0d,0x49,0x48,0x44,0x52,

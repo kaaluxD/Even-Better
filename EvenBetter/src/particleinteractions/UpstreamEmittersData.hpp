@@ -1,5 +1,4 @@
 #pragma once
-// Generated upstream Particle Interactions data: CC BY-NC 4.0.
 #include <cstdint>
 namespace particle_interactions::emitdata {
 struct Node{const char *type,*particle,*appearance,*componentJson;float vx,vy,vz;unsigned begin,count,fallback;};

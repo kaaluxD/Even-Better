@@ -45,13 +45,6 @@ bool matchesVerifiedSignature(std::uintptr_t address, std::string_view signature
         ++count;
     }
     if (!count || !read(actual.data(), address, count)) return false;
-    // Co-installed mods (e.g. BedrockTools) hook through the same preloader;
-    // whoever installs first replaces the function prologue with a GlossHook
-    // absolute trampoline (LDR xT,#8 / BR xT / .quad target = 16 bytes; the
-    // register is build-dependent -- x18 in the shipped libGlossHook.a,
-    // verified by disassembly -- or a single relative B). Skip the
-    // trampoline prefix and verify the remaining pattern bytes, which
-    // still pin the exact game build.
     std::size_t prefix = 0;
     if (count >= 8) {
         std::uint32_t w0{}, w1{};
@@ -73,20 +66,12 @@ bool matchesVerifiedSignature(std::uintptr_t address, std::string_view signature
     if (prefix) return beyondPrefix(prefix);
     for (std::size_t i = 0; i < count; ++i)
         if (fixed[i] && actual[i] != expected[i]) {
-            // Unknown prologue patcher (any hook engine's trampoline is at
-            // most 16 bytes): accept when the pattern still verifies
-            // exactly from offset 16 with enough fixed anchors.
             if (count > 16) return beyondPrefix(16);
             return false;
         }
     return true;
 }
 
-// True when a preloader (GlossHook) trampoline already sits at `address`:
-// LDR xT,#8 / BR xT, or a single relative B. Used to order co-installation:
-// EvenBetter deliberately installs its hooks on functions that BedrockTools
-// also resolves only after BedrockTools' own hooks are present, so both
-// mods' signature scans and chains succeed regardless of mod load order.
 template <typename Read>
 bool hookTrampolinePresent(std::uintptr_t address, Read read) noexcept {
     std::array<unsigned char, 8> actual{};

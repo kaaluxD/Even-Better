@@ -272,4 +272,4 @@ inline constexpr PetFrame PetRun2{{
     "................",
 }};
 
-} // namespace evenbetter::pet
+}

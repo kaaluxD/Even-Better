@@ -2643,4 +2643,4 @@ inline std::span<const unsigned char> iconFor(Material material, Weapon weapon) 
         : AxeIcons[static_cast<std::size_t>(material)];
 }
 
-} // namespace evenbetter::swordaxe_icons
+}

@@ -1,6 +1,4 @@
 #pragma once
-// Small, game-independent rule primitives. This is NOT a complete upstream
-// JSON loader; it intentionally refuses unknown/missing predicates.
 #include <algorithm>
 #include <cstdint>
 #include <limits>
@@ -29,7 +27,6 @@ inline bool matches(const BlockList& list,const StateRef& s)noexcept{
  return false;
 }
 struct WeightedChoice{std::string value;std::uint32_t weight;};
-// Rejection sampling avoids modulo bias; invalid/empty weighted rules fail closed.
 template<class Random> const WeightedChoice* weighted(const std::vector<WeightedChoice>& choices,Random&& next) noexcept{
  std::uint64_t total=0;for(auto& c:choices){if(c.value.empty())return nullptr;if(std::numeric_limits<std::uint64_t>::max()-total<c.weight)return nullptr;total+=c.weight;}if(!total)return nullptr;
  const auto threshold=std::uint64_t(-total)%total;

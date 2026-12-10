@@ -8,9 +8,6 @@
 namespace evenbetter::bedrocktools {
 namespace {
 
-// Mirror of bedrocktools::api::ApiV1 (ABI v1). We copy the function
-// pointers out of the table instead of keeping the pointer, so the
-// bridge stays valid for the lifetime of the process.
 struct ApiV1 {
     std::uint32_t abiVersion;
     std::uint32_t structSize;
@@ -28,9 +25,6 @@ std::mutex g_probeMutex;
 std::atomic<bool> g_present{false};
 std::uintptr_t (*g_resolve)(std::uint16_t) = nullptr;
 
-// Only a positive result is latched: BedrockTools may be mapped into the
-// process after EvenBetter first probes (mod load order is not fixed),
-// so absence is re-probed on every call until the API appears.
 void probe() noexcept {
     if (g_present.load(std::memory_order_acquire)) return;
     std::lock_guard lock(g_probeMutex);
@@ -45,11 +39,9 @@ void probe() noexcept {
         g_resolve = api->resolveSignature;
         g_present.store(true, std::memory_order_release);
     }
-    // No dlclose: BedrockTools is a resident mod library; its code must
-    // stay mapped for the function pointers above to remain callable.
 }
 
-} // namespace
+}
 
 bool present() noexcept {
     try {
@@ -69,4 +61,4 @@ std::uintptr_t resolveSignature(std::uint16_t signatureId) noexcept {
     }
 }
 
-} // namespace evenbetter::bedrocktools
+}

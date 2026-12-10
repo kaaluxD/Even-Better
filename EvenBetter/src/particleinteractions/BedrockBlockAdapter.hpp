@@ -1,6 +1,4 @@
 #pragma once
-// Narrow identifier-only bridge. These are explicit vanilla names, not a
-// substitute for Bedrock registry tags, block states, or biome tint sampling.
 #include "RuleEngine.hpp"
 #include "BillboardGeometry.hpp"
 #include <array>
@@ -10,19 +8,12 @@ inline StateRef approximateBedrockState(std::string_view fullName) {
  StateRef s{fullName,{}, {}};
  if(!fullName.starts_with("minecraft:"))return s;
  auto id=identifier(fullName);
- // Bedrock names that differ from the Java names used by upstream lists.
- // The returned StateRef keeps a literal Java ID so the compiled upstream
- // matcher can find the intended texture/rule instead of falling back.
  if(id=="redstone") s.id="minecraft:redstone_wire";
  else if(id=="web") s.id="minecraft:cobweb";
  else if(id=="trip_wire") s.id="minecraft:tripwire";
  else if(id=="portal") s.id="minecraft:nether_portal";
  else if(id=="snow_layer") s.id="minecraft:snow";
  id=identifier(s.id);
- // Upstream's grass-blade rule is state based: non-snowy grass_block only.
- // Bedrock's block-change path used here does not expose the snowy state,
- // so use the common non-snowy form (this is what makes Grass use the
- // same grass-blade texture family as Hay Bale instead of Dirt dust).
  if(id=="grass_block") s.properties.push_back({"snowy","false"});
  if(id=="redstone_ore"||id=="deepslate_redstone_ore"||id=="studded_redstone_ore"||id=="lit_redstone_ore"||id=="lit_deepslate_redstone_ore") s.tags.emplace_back("redstone_ores");
  if(id.ends_with("_leaves")) s.tags.emplace_back("minecraft:leaves");
@@ -38,12 +29,6 @@ inline StateRef approximateBedrockState(std::string_view fullName) {
  for(auto name:crops)if(id==name){s.tags.emplace_back("minecraft:crops");break;}
  return s;
 }
-// Wood species palette shared by the allowlist and the color lookup, so a
-// block can never be admitted with a white (1,1,1) fallback color. Species
-// matching ignores a leading "stripped_" and covers the wooden block
-// suffixes (_planks/_log/_wood/_stem/_hyphae) for every species, which is
-// what admits cherry/bamboo/pale-oak/crimson/warped wood as a family
-// instead of one name at a time.
 inline bool woodSpeciesColor(std::string_view id,Color& out) noexcept {
  if(id.starts_with("stripped_"))id.remove_prefix(9);
  struct Species {std::string_view name;Color value;};
@@ -64,10 +49,6 @@ inline bool woodSpeciesColor(std::string_view id,Color& out) noexcept {
  }
  return false;
 }
-// Strict allowlist for an approximate fallback, not a texture or tag lookup.
-// Unknown identifiers are intentionally skipped rather than shown as white.
-// Every admitted identifier must resolve to a non-white color in
-// approximateBlockColor below (host-tested invariant).
 inline bool hasApproximateTerrainColor(std::string_view name) noexcept {
  if(!name.starts_with("minecraft:"))return false;
  const auto id=identifier(name);
@@ -78,7 +59,6 @@ inline bool hasApproximateTerrainColor(std::string_view name) noexcept {
  if(id.ends_with("_concrete"))return true;
  return false;
 }
-// Temporary hardcoded colors, NOT sampled textures or biome-aware colors.
 inline Color approximateBlockColor(std::string_view name) noexcept {
  if(!name.starts_with("minecraft:"))return {1,1,1,1};
  auto id=identifier(name);
@@ -97,8 +77,6 @@ inline Color approximateBlockColor(std::string_view name) noexcept {
  if(id=="stone"||id=="cobblestone")return {.49f,.49f,.49f,1};
  if(id=="deepslate"||id=="cobbled_deepslate")return {.28f,.28f,.30f,1};
  if(id=="dirt"||id=="coarse_dirt")return {.47f,.34f,.22f,1};
- // Java tints grass-block dust from the grass_block_top texture palette:
- // green, NOT dirt brown (dirt uses the dirt texture palette).
  if(id=="grass_block")return {.48f,.70f,.32f,1};
  if(id=="clay")return {.62f,.66f,.70f,1};
  if(id=="netherrack")return {.43f,.20f,.20f,1};

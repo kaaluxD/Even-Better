@@ -1,5 +1,4 @@
 #pragma once
-// Built-in default pet frames (owner-supplied 160x160 PNGs, embedded as-is).
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -14604,5 +14603,5 @@ inline constexpr std::array<const std::uint8_t*, 12> kPngData{
 kIdle1Png.data(),kIdle2Png.data(),kWalk1Png.data(),kWalk2Png.data(),kWalkFront1Png.data(),kWalkFront2Png.data(),kWalkBack1Png.data(),kWalkBack2Png.data(),kSleep1Png.data(),kSleep2Png.data(),kRun1Png.data(),kRun2Png.data()};
 inline constexpr std::array<std::size_t, 12> kPngSize{
 kIdle1Png.size(),kIdle2Png.size(),kWalk1Png.size(),kWalk2Png.size(),kWalkFront1Png.size(),kWalkFront2Png.size(),kWalkBack1Png.size(),kWalkBack2Png.size(),kSleep1Png.size(),kSleep2Png.size(),kRun1Png.size(),kRun2Png.size()};
-} // namespace defaults
-} // namespace evenbetter::pet
+}
+}

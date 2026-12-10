@@ -5,7 +5,6 @@
 
 int main() {
     using namespace evenbetter::petpng;
-    // Roundtrip through our own encoder (stored zlib blocks).
     Image img;
     img.width = 7;
     img.height = 5;
@@ -18,7 +17,6 @@ int main() {
     assert(decoded.valid());
     assert(decoded.width == 7 && decoded.height == 5);
     assert(decoded.rgba == img.rgba);
-    // Garbage input must fail cleanly.
     const std::uint8_t junk[] = {1, 2, 3, 4, 5};
     assert(!decode(junk, sizeof(junk)).valid());
     assert(!decode(encoded.data(), 10).valid());
