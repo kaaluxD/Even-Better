@@ -1,0 +1,17 @@
+format = 4
+id = "github.com/kaaluxD/Even-Better"
+version = "1.4.1"
+
+[info]
+name = "Even-Better"
+description = "Makes your game Even Better"
+tags = ["visual", "utility", "hud"]
+logo = "https://raw.githubusercontent.com/kaaluxD/Even-Better/refs/heads/main/EvenBetter/icon.png"
+
+[[variants.""]]
+side = "client"
+platform = "android-arm64"
+
+[[variants."".assets]]
+type = "mcmod"
+urls = ["https://{{id}}/releases/download/v{{version}}/EvenBetter.mcmod"]
