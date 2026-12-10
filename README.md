@@ -9,6 +9,7 @@ on-device package name remains **EvenBetter**.
 - **LeviMC catalog ID:** `github.com/kaaluxD/Even-Better`
 - **Source:** [`EvenBetter/`](EvenBetter/)
 
-The installable package is distributed as `EvenBetter.mcmod` from the GitHub
-Release `v1.4.1`. Import it through LeviLauncher's mod manager and enable it
-before launching Minecraft.
+The prebuilt installable package is attached to the GitHub Release `v1.4.1`
+as `EvenBetter.mcmod`; it becomes publicly downloadable when the draft release
+is published. Import it through LeviLauncher's mod manager and enable it before
+launching Minecraft.
