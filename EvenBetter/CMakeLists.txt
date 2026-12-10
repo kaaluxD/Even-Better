@@ -60,7 +60,6 @@ target_include_directories(evenbetter PRIVATE
     "${PRELOADER_ROOT}/include"
     "${FMT_INCLUDE}"
     "${JSON_INCLUDE}"
-    "${CMAKE_CURRENT_LIST_DIR}/include"
     "${CMAKE_CURRENT_LIST_DIR}/src/particleinteractions")
 
 target_link_libraries(evenbetter PRIVATE
